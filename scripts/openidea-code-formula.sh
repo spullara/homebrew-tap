@@ -22,14 +22,9 @@ class OpenideaCode < Formula
   license "Apache-2.0"
 
   on_macos do
-    on_arm do
-      url "$url-macos-aarch64.tar.gz"
-      sha256 "$(sha macos-aarch64)"
-    end
-    on_intel do
-      url "$url-macos-x86_64.tar.gz"
-      sha256 "$(sha macos-x86_64)"
-    end
+    depends_on arch: :arm64
+    url "$url-macos-aarch64.tar.gz"
+    sha256 "$(sha macos-aarch64)"
   end
 
   on_linux do

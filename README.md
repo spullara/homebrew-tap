@@ -5,7 +5,7 @@ brew install spullara/tap/openidea-code
 ```
 
 `openidea-code` runs the OpenIDEA search, code insight and refactoring tools from a shell
-(macOS and Linux). Source: https://github.com/spullara/openidea
+(Apple Silicon Macs and Linux). Source: https://github.com/spullara/openidea
 
 ## Updates
 
