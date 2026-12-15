@@ -1,0 +1,60 @@
+name: Update openidea-code
+
+# Writes Formula/openidea-code.rb for the newest code-cli-v* release of spullara/openidea.
+# The releases are public, and the commit goes to this repository with its own token:
+# no other credential is needed.
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (default: the newest code-cli-v* release)"
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-openidea-code
+
+jobs:
+  formula:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SOURCE: spullara/openidea
+    steps:
+      - uses: actions/checkout@v4
+      - name: Write the formula
+        id: formula
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          tag=${TAG:-$(gh release list -R "$SOURCE" --exclude-drafts --exclude-pre-releases --limit 100 \
+            --json tagName -q '[.[].tagName | select(startswith("code-cli-v"))][0] // ""')}
+          if [ -z "$tag" ]; then
+            echo "::notice::$SOURCE has no code-cli-v* release yet"
+            exit 0
+          fi
+          # A release still building lacks some assets: try again on the next run.
+          if ! scripts/openidea-code-formula.sh "$tag" "$SOURCE" > "$RUNNER_TEMP/formula.rb"; then
+            echo "::notice::$tag does not have all its assets yet"
+            exit 0
+          fi
+          mkdir -p Formula
+          cp "$RUNNER_TEMP/formula.rb" Formula/openidea-code.rb
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+      - name: Commit
+        if: steps.formula.outputs.tag != ''
+        env:
+          TAG: ${{ steps.formula.outputs.tag }}
+        run: |
+          git add Formula/openidea-code.rb
+          if git diff --cached --quiet; then
+            echo "Formula/openidea-code.rb is already at $TAG"
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "openidea-code ${TAG#code-cli-v}"
+          git push
