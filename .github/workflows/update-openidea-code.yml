@@ -5,7 +5,7 @@ name: Update openidea-code
 # no other credential is needed.
 on:
   schedule:
-    - cron: "17 * * * *"
+    - cron: "*/10 * * * *"
   workflow_dispatch:
     inputs:
       tag:
