@@ -11,5 +11,8 @@ brew install spullara/tap/openidea-code
 
 A `code-cli-v*` release of spullara/openidea writes `Formula/openidea-code.rb` here as it
 publishes (with a deploy key that can write to this repository only), and commits only when the
-formula changed. `.github/workflows/update-openidea-code.yml` does the same on a schedule, as a
-fallback, and by hand (Actions › Update openidea-code › Run workflow) for a given tag.
+formula changed. To write it by hand, in a checkout of this repository:
+
+```sh
+scripts/openidea-code-formula.sh code-cli-vX.Y.Z > Formula/openidea-code.rb
+```
