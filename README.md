@@ -9,7 +9,7 @@ brew install spullara/tap/openidea-code
 
 ## Updates
 
-`.github/workflows/update-openidea-code.yml` runs every 10 minutes. It writes
-`Formula/openidea-code.rb` from the newest `code-cli-v*` release of spullara/openidea and
-commits it here. Run it by hand (Actions › Update openidea-code › Run workflow) to update
-at once, or to write the formula of a given tag.
+A `code-cli-v*` release of spullara/openidea writes `Formula/openidea-code.rb` here as it
+publishes (with a deploy key that can write to this repository only), and commits only when the
+formula changed. `.github/workflows/update-openidea-code.yml` does the same on a schedule, as a
+fallback, and by hand (Actions › Update openidea-code › Run workflow) for a given tag.
